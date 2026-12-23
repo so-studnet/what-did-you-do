@@ -78,6 +78,12 @@ templates                テンプレート
 
 オフラインでの記録はできない（送信に失敗した変更は捨てられる）。
 
+## 集計画面の絞り込み
+
+- 絞り込みは `src/lib/domain/search.ts` の純粋関数（`filterActivities`・`normalizeForSearch` など）。データはすべてブラウザにあるので、検索はブラウザの中だけで行い、DB やサーバーは使わない
+- 絞り込んだ記録を、これまでどおり `summarize()` に渡して集計する。記録の一覧は `activitiesInRange()` で期間にかかる記録を取り出す
+- 期間と条件は URL（`?period=month&q=授業&tags=…&plan=over&min=60&untagged=1`）と相互に変換する（`parseSummaryQuery` / `summaryQueryToParams`）。画面の状態の正は React の state に持ち、入力が止まってから `history.replaceState` で URL に書く（日本語入力を邪魔しないため）。`useSearchParams` を使うので、ページは `Suspense` で囲む
+
 ## ディレクトリ構成
 
 ```

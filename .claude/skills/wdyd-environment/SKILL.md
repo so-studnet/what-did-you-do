@@ -92,6 +92,9 @@ pg_cron（`supabase/setup/push-cron.sql` で登録）が毎分 `/api/push/dispat
 
 ## Next.js 16 の注意点
 
+- 2026年12月時点で `next build` が `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability` で止まることがある（使っている 16.4.3 に既知の脆弱性）。同じコマンドをもう一度実行すると続けられるが、根本的には Next.js の更新が必要。更新は利用者に確認してから行う
+- 集計画面は `useSearchParams` を使うので `src/app/summary/page.tsx` で `Suspense` に包んでいる。外すと本番ビルドが失敗する
+
 - AGENTS.md のとおり、API を使う前に `node_modules/next/dist/docs/` の該当ページを読む（学習データと違うことがある）
 - `next.config.ts` には `cacheComponents: true`・`partialPrefetching: true`・Tailwind 用の `turbopack.rules` がある。**丸ごと書き換えて消さないこと**（一度やって戻した）。変えるときは差分で
 - `cacheComponents` のもとでは route handler / ページに `runtime` を export できない
@@ -109,4 +112,4 @@ Chromium と Playwright が入っている（`require('playwright')`、`NODE_PAT
 
 ## 残っている課題・改善案
 
-`docs/roadmap.md` を見る。M0〜M11 は完了、M12（止め忘れ防止：予定時間の必須化・超過中の定期通知・延長と予定時刻で終了）は実装済みで本番の設定待ち。予定時間は開始・テンプレートで必須だが、過去の終了済みの記録には予定なし（null）が残っている点に注意。改善案として出したもの（作業名の候補、切り替えボタン、メモ、推移グラフ、目標時間、CSV 出力、オフライン記録、通知の送り直し、CI、ロック画面の表示）は利用者の選択待ち。ロック画面の表示は、iPhone のライブアクティビティが Web アプリでは使えないため、Scriptable のロック画面ウィジェット（無料・反映に遅れ）か、正式な iPhone アプリ（年 $99）の二択で保留中。
+`docs/roadmap.md` を見る。M0〜M12 は完了、M13（集計画面の絞り込み）は実装済みで本番の確認待ち。予定時間は開始・テンプレートで必須だが、過去の終了済みの記録には予定なし（null）が残っている点に注意。改善案として出したもの（作業名の候補、切り替えボタン、メモ、推移グラフ、目標時間、CSV 出力、オフライン記録、通知の送り直し、CI、ロック画面の表示）は利用者の選択待ち。ロック画面の表示は、iPhone のライブアクティビティが Web アプリでは使えないため、Scriptable のロック画面ウィジェット（無料・反映に遅れ）か、正式な iPhone アプリ（年 $99）の二択で保留中。
