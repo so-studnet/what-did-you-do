@@ -92,7 +92,7 @@ pg_cron（`supabase/setup/push-cron.sql` で登録）が毎分 `/api/push/dispat
 
 ## Next.js 16 の注意点
 
-- 2026年12月時点で `next build` が `SecurityFatalError: Your version of Next.js is affected by a known security vulnerability` で止まることがある（使っている 16.4.3 に既知の脆弱性）。同じコマンドをもう一度実行すると続けられるが、根本的には Next.js の更新が必要。更新は利用者に確認してから行う
+- `next build` は、使っている Next.js に既知の脆弱性があると `SecurityFatalError` で止まる（2026年12月、16.4.3 で発生し 16.4.6 に更新して解消）。同じコマンドをもう一度実行すると続けられるが、根本的には更新が必要。`npm audit` で修正版を確かめ、利用者に確認してから更新する
 - 集計画面は `useSearchParams` を使うので `src/app/summary/page.tsx` で `Suspense` に包んでいる。外すと本番ビルドが失敗する
 
 - AGENTS.md のとおり、API を使う前に `node_modules/next/dist/docs/` の該当ページを読む（学習データと違うことがある）
