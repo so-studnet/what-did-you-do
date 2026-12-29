@@ -38,19 +38,7 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ImportBanner />
-      <NotificationBanner />
-
-      <SetPanel data={data} now={now} actions={actions} />
-
-      <TemplateBar
-        templates={templates}
-        tags={tags}
-        onStart={(t) => actions.start(templateToStartInput(t))}
-      />
-
-      <StartForm tags={tags} onStart={actions.start} />
-
+      {/* 今やっていることを最初に見られるよう、実行中の作業をいちばん上に置く */}
       <section aria-labelledby="running-heading" className="flex flex-col gap-3">
         <h2 id="running-heading" className="text-sm font-bold text-zinc-500">
           実行中 {running.length > 0 && `(${running.length})`}
@@ -74,6 +62,19 @@ export function Dashboard() {
           </ul>
         )}
       </section>
+
+      <ImportBanner />
+      <NotificationBanner />
+
+      <SetPanel data={data} now={now} actions={actions} />
+
+      <TemplateBar
+        templates={templates}
+        tags={tags}
+        onStart={(t) => actions.start(templateToStartInput(t))}
+      />
+
+      <StartForm tags={tags} onStart={actions.start} />
 
       <section aria-labelledby="ended-heading" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
