@@ -78,6 +78,14 @@ templates                テンプレート
 
 オフラインでの記録はできない（送信に失敗した変更は捨てられる）。
 
+## セット（F9）
+
+- `routine_sets`（1セット1行、RLS で本人のみ、Realtime 対象）。手順は `template_ids text[]`、並び順は `sort_order`
+- 実行中の進み具合も同じ行に持つ：`run_next_step`（次に開始する手順）・`run_activity_id`（今の手順の作業。休み中は null）・`run_started_at`。実行していないときは3つとも null（DB の制約で保証）
+- 操作は `src/lib/domain/routine.ts` の純粋関数（`startSet`・`advanceSet`・`skipStep`・`stopSet` など）。作業記録の追加・終了とセットの更新を1回の変更として扱い、同期では作業記録を先に、セットをあとに送る
+- テンプレートが消えた手順は飛ばす。テンプレートを削除すると `deleteTemplateEverywhere` でセットの手順からも外す
+- このマイグレーションが未適用の DB でも、ほかのデータの読み込みは止めない（セットは空として扱う）
+
 ## 集計画面の絞り込み
 
 - 絞り込みは `src/lib/domain/search.ts` の純粋関数（`filterActivities`・`normalizeForSearch` など）。データはすべてブラウザにあるので、検索はブラウザの中だけで行い、DB やサーバーは使わない

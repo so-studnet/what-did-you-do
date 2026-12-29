@@ -7,6 +7,8 @@ import {
   isEmptyDiff,
   mergeAppData,
   rowToActivity,
+  rowsToSets,
+  setToRow,
   rowToTag,
   rowsToTemplates,
   tagToRow,
@@ -16,7 +18,13 @@ import {
 const act = { id: "a", title: "開発", startedAt: "2026-11-02T09:00:00.000Z", endedAt: null, plannedMin: 30, tagIds: ["t"] };
 const tag = { id: "t", name: "仕事", parentId: null, color: "#2563eb" };
 const tpl = (id: string) => ({ id, title: id, plannedMin: null, tagIds: [] });
-const data = (over: Partial<AppData> = {}): AppData => ({ activities: [act], tags: [tag], templates: [tpl("p"), tpl("q")], ...over });
+const data = (over: Partial<AppData> = {}): AppData => ({
+  activities: [act],
+  tags: [tag],
+  templates: [tpl("p"), tpl("q")],
+  sets: [],
+  ...over,
+});
 
 describe("行との変換", () => {
   it("往復で元に戻る", () => {
@@ -63,5 +71,22 @@ describe("mergeAppData", () => {
     const merged = mergeAppData(server, local);
     expect(merged.activities.map((a) => [a.id, a.title])).toEqual([["a", "サーバー"], ["b", "開発"]]);
     expect(merged.templates.map((t) => t.id)).toEqual(["p", "q", "r"]);
+  });
+});
+
+describe("セットの行", () => {
+  const set = { id: "s", title: "学校の日", templateIds: ["p", "q", "q"], run: null };
+  const running = { ...set, run: { nextStep: 2, currentActivityId: "a", startedAt: "2026-12-29T07:40:00.000Z" } };
+  it("往復で元に戻り、sort_order 順に並ぶ", () => {
+    expect(rowsToSets([setToRow(running, 1), setToRow({ ...set, id: "n" }, 0)])).toEqual([{ ...set, id: "n" }, running]);
+  });
+  it("DB の日時形式をそろえる", () => {
+    const row = { ...setToRow(running, 0), run_started_at: "2026-12-29T07:40:00+00:00" };
+    expect(rowsToSets([row])[0].run?.startedAt).toBe("2026-12-29T07:40:00.000Z");
+  });
+  it("セットの進み具合が変わると1行の更新になる", () => {
+    const d = diffAppData(data({ sets: [set] }), data({ sets: [running] }));
+    expect(d.sets.upserts.map((r) => r.run_next_step)).toEqual([2]);
+    expect(isEmptyDiff(diffAppData(data({ sets: [set] }), data({ sets: [set] })))).toBe(true);
   });
 });

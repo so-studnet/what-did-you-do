@@ -12,9 +12,20 @@ import {
   stopActivity,
   updateActivity,
 } from "@/lib/domain/activity";
-import { type AppData, deleteTagEverywhere } from "@/lib/domain/app-data";
+import { type AppData, deleteTagEverywhere, deleteTemplateEverywhere } from "@/lib/domain/app-data";
+import {
+  type RoutineSetInput,
+  advanceSet,
+  createSet,
+  deleteSet,
+  moveSet,
+  skipStep,
+  startSet,
+  stopSet,
+  updateSet,
+} from "@/lib/domain/routine";
 import { type TagInput, createTag, normalizeTagIds, updateTag } from "@/lib/domain/tag";
-import { createTemplate, deleteTemplate, moveTemplate, updateTemplate } from "@/lib/domain/template";
+import { createTemplate, moveTemplate, updateTemplate } from "@/lib/domain/template";
 import { newId } from "@/lib/id";
 import { appStore } from "@/lib/store/app-store";
 
@@ -73,9 +84,26 @@ const actions = {
       templates: updateTemplate(d.templates, id, withKnownTags(d, input)),
     })),
   deleteTemplate: (id: string) =>
-    appStore.update((d) => ({ ...d, templates: deleteTemplate(d.templates, id) })),
+    appStore.update((d) => deleteTemplateEverywhere(d, id)),
   moveTemplate: (id: string, delta: number) =>
     appStore.update((d) => ({ ...d, templates: moveTemplate(d.templates, id, delta) })),
+
+  // セット
+  createSet: (input: RoutineSetInput) =>
+    appStore.update((d) => ({ ...d, sets: createSet(d.sets, d.templates, input, newId()) })),
+  updateSet: (id: string, input: RoutineSetInput) =>
+    appStore.update((d) => ({ ...d, sets: updateSet(d.sets, d.templates, id, input) })),
+  deleteSet: (id: string) => appStore.update((d) => ({ ...d, sets: deleteSet(d.sets, id) })),
+  moveSet: (id: string, delta: number) => appStore.update((d) => ({ ...d, sets: moveSet(d.sets, id, delta) })),
+  startSet: (id: string) => appStore.update((d) => ({ ...d, ...startSet(d, id, new Date(), newId()) })),
+  /** 今の作業を終了して、次の手順をすぐ開始する（最後ならセットを終える） */
+  nextInSet: (id: string) =>
+    appStore.update((d) => ({ ...d, ...advanceSet(d, id, new Date(), newId(), { startNext: true }) })),
+  /** 今の作業だけ終了して、次の手順は待たせる */
+  restInSet: (id: string) =>
+    appStore.update((d) => ({ ...d, ...advanceSet(d, id, new Date(), newId(), { startNext: false }) })),
+  skipInSet: (id: string) => appStore.update((d) => ({ ...d, ...skipStep(d, id) })),
+  stopSet: (id: string) => appStore.update((d) => ({ ...d, ...stopSet(d, id) })),
 };
 
 export type AppActions = typeof actions;

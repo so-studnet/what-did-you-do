@@ -19,7 +19,7 @@ Vercel
   ├─ main ブランチ = 本番。PR ごとにプレビューのデプロイ（GitHub のステータスに出る）
   └─ POST /api/push/dispatch（唯一のサーバー処理。Web Push を送る）
 Supabase
-  ├─ PostgreSQL（tags / activities / templates / push_subscriptions / push_deliveries / user_settings）
+  ├─ PostgreSQL（tags / activities / templates / push_subscriptions / push_deliveries / user_settings / routine_sets）
   ├─ Auth（メール + パスワード。新規登録はオフ）
   └─ pg_cron（1分ごと）→ pg_net で /api/push/dispatch を呼ぶ
 ```
@@ -112,4 +112,4 @@ Chromium と Playwright が入っている（`require('playwright')`、`NODE_PAT
 
 ## 残っている課題・改善案
 
-`docs/roadmap.md` を見る。M0〜M12 は完了、M13（集計画面の絞り込み）は実装済みで本番の確認待ち。予定時間は開始・テンプレートで必須だが、過去の終了済みの記録には予定なし（null）が残っている点に注意。改善案として出したもの（作業名の候補、切り替えボタン、メモ、推移グラフ、目標時間、CSV 出力、オフライン記録、通知の送り直し、CI、ロック画面の表示）は利用者の選択待ち。ロック画面の表示は、iPhone のライブアクティビティが Web アプリでは使えないため、Scriptable のロック画面ウィジェット（無料・反映に遅れ）か、正式な iPhone アプリ（年 $99）の二択で保留中。
+`docs/roadmap.md` を見る。M0〜M13 は完了、M14（セット）は実装済みで本番の SQL 適用と確認待ち。データの種類（`AppData`）を増やすときは、`app-data.ts`・`sync/rows.ts`（行の変換と差分・取り込み）・`supabase-store.ts`（読み込み・送信の順番・Realtime の対象）・テストの偽クライアントの4か所をそろえる。予定時間は開始・テンプレートで必須だが、過去の終了済みの記録には予定なし（null）が残っている点に注意。改善案として出したもの（作業名の候補、切り替えボタン、メモ、推移グラフ、目標時間、CSV 出力、オフライン記録、通知の送り直し、CI、ロック画面の表示）は利用者の選択待ち。ロック画面の表示は、iPhone のライブアクティビティが Web アプリでは使えないため、Scriptable のロック画面ウィジェット（無料・反映に遅れ）か、正式な iPhone アプリ（年 $99）の二択で保留中。

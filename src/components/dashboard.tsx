@@ -14,6 +14,7 @@ import { ImportBanner } from "./import-banner";
 import { NotificationBanner } from "./notification-banner";
 import { RunningCard } from "./running-card";
 import { StartForm } from "./start-form";
+import { SetPanel } from "./set-panel";
 import { TemplateBar } from "./template-bar";
 
 export function Dashboard() {
@@ -39,6 +40,8 @@ export function Dashboard() {
     <div className="flex flex-col gap-6">
       <ImportBanner />
       <NotificationBanner />
+
+      <SetPanel data={data} now={now} actions={actions} />
 
       <TemplateBar
         templates={templates}
