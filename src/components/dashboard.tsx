@@ -38,7 +38,11 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 今やっていることを最初に見られるよう、実行中の作業をいちばん上に置く */}
+      <ImportBanner />
+      <NotificationBanner />
+
+      <StartForm tags={tags} onStart={actions.start} />
+
       <section aria-labelledby="running-heading" className="flex flex-col gap-3">
         <h2 id="running-heading" className="text-sm font-bold text-zinc-500">
           実行中 {running.length > 0 && `(${running.length})`}
@@ -62,11 +66,6 @@ export function Dashboard() {
           </ul>
         )}
       </section>
-
-      <ImportBanner />
-      <NotificationBanner />
-
-      <StartForm tags={tags} onStart={actions.start} />
 
       <TemplateBar
         templates={templates}
