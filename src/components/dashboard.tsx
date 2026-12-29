@@ -66,7 +66,7 @@ export function Dashboard() {
       <ImportBanner />
       <NotificationBanner />
 
-      <SetPanel data={data} now={now} actions={actions} />
+      <StartForm tags={tags} onStart={actions.start} />
 
       <TemplateBar
         templates={templates}
@@ -74,7 +74,7 @@ export function Dashboard() {
         onStart={(t) => actions.start(templateToStartInput(t))}
       />
 
-      <StartForm tags={tags} onStart={actions.start} />
+      <SetPanel data={data} now={now} actions={actions} />
 
       <section aria-labelledby="ended-heading" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
