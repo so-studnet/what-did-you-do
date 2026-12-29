@@ -6,8 +6,8 @@ import { SupabaseAppStore } from "./supabase-store";
 type Row = Record<string, unknown> & { id: string };
 
 /** テスト用の最小限の Supabase クライアント（メモリ上のテーブル） */
-function fakeClient(initial: Record<string, Row[]> = {}) {
-  const tables: Record<string, Row[]> = { tags: [], activities: [], templates: [], ...initial };
+function fakeClient(initial: Record<string, Row[]> = {}, { missingTables = [] as string[] } = {}) {
+  const tables: Record<string, Row[]> = { tags: [], activities: [], templates: [], routine_sets: [], ...initial };
   const ops: string[] = [];
   let failNext = false;
   const result = (fn: () => unknown) =>
@@ -26,7 +26,9 @@ function fakeClient(initial: Record<string, Row[]> = {}) {
       select: () => ({
         order: () => ({
           range: (from: number, to: number) =>
-            result(() => [...tables[table]].sort((a, b) => a.id.localeCompare(b.id)).slice(from, to + 1)),
+            missingTables.includes(table)
+              ? Promise.resolve({ data: null, error: { code: "PGRST205", message: `table ${table} not found` } })
+              : result(() => [...tables[table]].sort((a, b) => a.id.localeCompare(b.id)).slice(from, to + 1)),
         }),
       }),
       upsert: (rows: Row[]) => {
@@ -150,6 +152,30 @@ describe("SupabaseAppStore", () => {
     store.update((d) => ({ ...d, activities: [...d.activities, activity("c")] }));
     await settle();
     expect(store.getStatus()).toBe("synced");
+  });
+
+  it("セット用のテーブルがまだない DB でも、ほかのデータは読める", async () => {
+    const { client } = fakeClient({ activities: [row(activity("a"))] }, { missingTables: ["routine_sets"] });
+    const store = new SupabaseAppStore(client, "u1", memoryStorage());
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await store.refetch();
+    spy.mockRestore();
+    expect(store.getStatus()).toBe("synced");
+    expect(store.getSnapshot().activities).toEqual([activity("a")]);
+    expect(store.getSnapshot().sets).toEqual([]);
+  });
+
+  it("セットの開始は、作業記録の追加のあとにセットの更新を送る", async () => {
+    const { client, ops } = fakeClient();
+    const store = new SupabaseAppStore(client, "u1", memoryStorage());
+    await store.refetch();
+    store.update((d) => ({
+      ...d,
+      activities: [activity("a")],
+      sets: [{ id: "s", title: "学校の日", templateIds: ["t"], run: { nextStep: 1, currentActivityId: "a", startedAt: "2026-11-02T09:00:00.000Z" } }],
+    }));
+    await settle();
+    expect(ops).toEqual(["upsert activities a", "upsert routine_sets s"]);
   });
 
   it("1000件を超えるデータもページを分けてすべて読む", async () => {

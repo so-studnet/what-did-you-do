@@ -158,6 +158,10 @@ URL や合言葉を直すときは、`select cron.unschedule('wdyd-push-dispatch
 
 超過中の通知は `push_deliveries` に `activity_id` が `overrun:` で始まる行として記録される。
 
+## 10. セット
+
+Supabase の **SQL Editor** で `supabase/migrations/20261229000000_routine_sets.sql` の中身を貼り付けて実行する。実行するまで、セットを作っても保存されない（「同期エラー」になる）。ほかの機能はこれまでどおり使える。
+
 ## DB のテスト（開発者向け）
 
 PostgreSQL 15 以上がインストールされていれば、マイグレーションと RLS をローカルで確認できる。

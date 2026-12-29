@@ -3,18 +3,20 @@ import { type AppData, EMPTY_APP_DATA, parseAppData } from "@/lib/domain/app-dat
 import {
   type ActivityRow,
   type AppDataDiff,
+  type RoutineSetRow,
   type TagRow,
   type TemplateRow,
   diffAppData,
   isEmptyDiff,
   rowToActivity,
   rowToTag,
+  rowsToSets,
   rowsToTemplates,
 } from "@/lib/sync/rows";
 import type { AppStore, SyncStatus } from "./app-store";
 
 const PAGE_SIZE = 1000;
-const TABLES = ["tags", "activities", "templates"] as const;
+const TABLES = ["tags", "activities", "templates", "routine_sets"] as const;
 
 /**
  * Supabase に保存するストア。
@@ -140,10 +142,18 @@ export class SupabaseAppStore implements AppStore {
     this.needsRefetch = false;
     if (!this.loaded && !keepErrorStatus) this.setStatus("loading");
     try {
-      const [tags, activities, templates] = await Promise.all([
+      const [tags, activities, templates, sets] = await Promise.all([
         this.fetchAll<TagRow>("tags", "id, name, parent_id, color"),
         this.fetchAll<ActivityRow>("activities", "id, title, started_at, ended_at, planned_min, tag_ids"),
         this.fetchAll<TemplateRow>("templates", "id, title, planned_min, tag_ids, sort_order"),
+        // セットのマイグレーションが未適用の DB でも、ほかのデータは読めるようにする
+        this.fetchAll<RoutineSetRow>(
+          "routine_sets",
+          "id, title, template_ids, sort_order, run_next_step, run_activity_id, run_started_at",
+        ).catch((e: unknown) => {
+          console.error("セットを読み込めませんでした（DB にセット用のテーブルがないかもしれません）", e);
+          return [] as RoutineSetRow[];
+        }),
       ]);
       // 読み込み中に画面で変更があったら、この結果は捨てて送信後に読み直す
       if (this.pending > 0) {
@@ -154,6 +164,7 @@ export class SupabaseAppStore implements AppStore {
         tags: tags.map(rowToTag),
         activities: activities.map(rowToActivity),
         templates: rowsToTemplates(templates),
+        sets: rowsToSets(sets),
       };
       this.loaded = true;
       this.writeCache();
@@ -189,6 +200,10 @@ export class SupabaseAppStore implements AppStore {
       await this.run(this.client.from("activities").upsert(diff.activities.upserts));
     if (diff.templates.upserts.length)
       await this.run(this.client.from("templates").upsert(diff.templates.upserts));
+    // セットは作業記録（今の手順の作業）を指すので、作業記録のあとに送る
+    if (diff.sets.upserts.length) await this.run(this.client.from("routine_sets").upsert(diff.sets.upserts));
+    if (diff.sets.deletes.length)
+      await this.run(this.client.from("routine_sets").delete().in("id", diff.sets.deletes));
     if (diff.activities.deletes.length)
       await this.run(this.client.from("activities").delete().in("id", diff.activities.deletes));
     if (diff.templates.deletes.length)
